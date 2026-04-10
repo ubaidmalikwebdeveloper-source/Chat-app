@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chat App</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --vip-gold: #ffd700;
+      --gold-gradient: linear-gradient(135deg, #fdf6b2 0%, #ffd700 50%, #fbbf24 100%);
+      --dark-bg: #050505;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Outfit', sans-serif;
+      background: var(--dark-bg);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(circle at 10% 20%, rgba(184, 134, 11, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(75, 0, 130, 0.15) 0%, transparent 40%);
+    }
+
+    .chat-container {
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      max-height: 900px;
+      background: rgba(15, 15, 20, 0.95);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    @media (min-width: 600px) {
+      .chat-container {
+        width: 90%;
+        height: 85vh;
+        border-radius: 40px;
+        box-shadow: 0 0 100px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.1);
+      }
+    }
+
+    header {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    header h2 {
+      margin: 0;
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(0.9rem, 4vw, 1.1rem);
+      letter-spacing: 5px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
+    }
+
+    #messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 215, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 18px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      animation: slideIn 0.3s ease-out;
+      position: relative;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.you {
+      align-self: flex-end;
+      background: var(--gold-gradient);
+      color: #000;
+      font-weight: 500;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+    }
+
+    .message.other {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      color: #fff;
+      border-bottom-left-radius: 4px;
+    }
+
+    .user-tag {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: block;
+      opacity: 0.7;
+    }
+
+    .you .user-tag {
+      color: rgba(0, 0, 0, 0.6);
+      font-weight: 700;
+    }
+
+    .other .user-tag {
+      color: var(--vip-gold);
+    }
+
+    .input-box {
+      padding: 15px 20px;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 600px) {
+      .input-box {
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+        padding: 25px;
+      }
+    }
+
+    #chatInput {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      padding: 12px 20px;
+      border-radius: 30px;
+      color: white;
+      outline: none;
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    #sendBtn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gold-gradient);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    #sendBtn:active {
+      transform: scale(0.9);
+    }
+
+    #sendBtn svg {
+      width: 20px;
+      height: 20px;
+      fill: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-glow"></div>
+  <div class="chat-container">
+    <header>
+      <h2>Chat App</h2>
+    </header>
+
+    <div id="messages"></div>
+
+    <div class="input-box">
+      <input type="text" id="chatInput" placeholder="Write as VIP..." autocomplete="off">
+      <button id="sendBtn">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFpO2XYMNu5Ixk2ftpWRltdr7N6clActg",
+      authDomain: "create-account-fcd25.firebaseapp.com",
+      projectId: "create-account-fcd25",
+      storageBucket: "create-account-fcd25.firebasestorage.app",
+      messagingSenderId: "850091935478",
+      appId: "1:850091935478:web:a70442efdc5428d9a30ed7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const messagesDiv = document.getElementById("messages");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    if(chatInput === ""){
+      alert("Please enter a message")
+
+    }
+    const currentUser = "VIP_" + Math.floor(Math.random() * 90 + 10);
+
+    const sendMessage = async () => {
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      try {
+        await addDoc(collection(db, "chat-messages"), {
+          text: message,
+          timestamp: Date.now(),
+          user: currentUser
+        });
+        chatInput.value = "";
+      } catch (e) { console.error(e); }
+    };
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+
+    const q = query(collection(db, "chat-messages"), orderBy("timestamp"));
+    onSnapshot(q, (snapshot) => {
+      messagesDiv.innerHTML = "";
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const isYou = data.user === currentUser;
+        const div = document.createElement("div");
+        div.className = `message ${isYou ? 'you' : 'other'}`;
+        div.innerHTML = `
+            <span class="user-tag">${isYou ? 'GOLD MEMBER' : data.user}</span>
+            <div>${data.text}</div>
+        `;
+        messagesDiv.appendChild(div);
+      });
+      messagesDiv.scrollTo({ top: messagesDiv.scrollHeight, behavior: 'smooth' });
+    });
+  </script>
+</body>
+
+</html>
